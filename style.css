@@ -78,40 +78,109 @@ body {
   background: #e9e7f3;
 }
 
-/* Mini Cam Bar */
+/* Entry Permission Gate (like 13-card games) */
+.perm-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: linear-gradient(135deg, rgba(255, 158, 196, 0.96), rgba(160, 233, 255, 0.96));
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.perm-card {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border: 3.5px solid var(--ink);
+  border-radius: 22px;
+  padding: 22px 24px;
+  text-align: center;
+  box-shadow: 0 8px 0 rgba(37, 32, 66, 0.22);
+}
+.perm-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 32px;
+  color: var(--pink);
+  text-shadow: 2px 2px 0 var(--ink);
+  margin-bottom: 8px;
+}
+.perm-title span { color: var(--yellow); }
+.perm-desc {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4f4873;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+.perm-status {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pink-dark);
+  margin-bottom: 14px;
+  min-height: 18px;
+}
+.perm-btn {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.perm-skip {
+  border: none;
+  background: transparent;
+  color: #7a729e;
+  font-family: 'Nunito', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Mini Cam Bar (No text, no emoji icon — clean dot toggle) */
 .cam-bar {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   background: rgba(255, 255, 255, 0.94);
   border: 2px solid var(--ink);
   border-radius: 999px;
-  padding: 2px 6px;
+  padding: 3px 6px;
   box-shadow: 0 2px 0 var(--ink);
 }
-.cam-btn {
-  border: none;
-  box-shadow: none;
-  background: #eefaf3;
-  padding: 3px 7px;
+.cam-dot-btn {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.08s;
 }
-.cam-btn.active {
-  background: var(--mint);
-  color: #fff;
+.cam-dot-btn:active {
+  transform: scale(0.9);
+}
+.cam-dot-btn.active {
+  background: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35);
 }
 .mic-btn {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   padding: 0;
-  border-width: 1.5px;
+  border-width: 1.8px;
   box-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 9px;
+  background: #eefaf3;
+  color: #16a34a;
 }
 .mic-btn.muted {
   background: #ffe3e8;
+  color: #e11d48;
   opacity: 1;
 }
 .cam-counter {
@@ -120,7 +189,7 @@ body {
   font-weight: 700;
   background: var(--ink);
   color: var(--yellow);
-  padding: 2px 6px;
+  padding: 1px 5px;
   border-radius: 999px;
 }
 

@@ -23,6 +23,11 @@
       this.remoteStream = null;
 
       // DOM elements
+      this.permGate = document.getElementById("perm-gate");
+      this.permStatus = document.getElementById("perm-status");
+      this.btnPermAllow = document.getElementById("btn-perm-allow");
+      this.btnPermSkip = document.getElementById("btn-perm-skip");
+
       this.btnCam = document.getElementById("btn-cam-toggle");
       this.btnMic = document.getElementById("btn-mic-toggle");
       this.camCounter = document.getElementById("cam-counter");
@@ -35,6 +40,35 @@
       this.remoteLabel = document.getElementById("cam-label-remote");
 
       this._bindCamUI();
+      this._initPermissionGate();
+    }
+
+    _initPermissionGate() {
+      const enterGame = () => {
+        if (this.permGate) this.permGate.classList.add("hidden");
+      };
+
+      const requestAndEnter = async (silent = false) => {
+        if (this.permStatus) {
+          this.permStatus.textContent = "Đang yêu cầu quyền Camera & Micro...";
+        }
+        const ok = await this.startCam(silent);
+        if (ok) {
+          enterGame();
+        } else if (this.permStatus) {
+          this.permStatus.textContent = "Hãy bấm nút bên dưới và chọn Cho phép (Allow) trên trình duyệt.";
+        }
+      };
+
+      if (this.btnPermAllow) {
+        this.btnPermAllow.addEventListener("click", () => requestAndEnter(false));
+      }
+      if (this.btnPermSkip) {
+        this.btnPermSkip.addEventListener("click", () => enterGame());
+      }
+
+      // Immediately request Camera & Mic permission before loading into the game (like 13-card games)
+      requestAndEnter(true);
     }
 
     _bindCamUI() {
@@ -170,10 +204,11 @@
     }
 
     // --- Mini Cam (Auto-off after 3 matches) ---
-    async startCam() {
+    async startCam(silent = false) {
+      if (this.camOn) return true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        this.cb.onToast?.("Cần HTTPS hoặc localhost để mở Camera!");
-        return;
+        if (!silent) this.cb.onToast?.("Cần HTTPS hoặc localhost để mở Camera!");
+        return false;
       }
       try {
         this.localStream = await navigator.mediaDevices.getUserMedia({
@@ -181,8 +216,8 @@
           audio: { echoCancellation: true, noiseSuppression: true },
         });
       } catch (_) {
-        this.cb.onToast?.("Không mở được Camera/Mic (kiểm tra quyền trình duyệt)");
-        return;
+        if (!silent) this.cb.onToast?.("Không mở được Camera/Mic (kiểm tra quyền trình duyệt)");
+        return false;
       }
 
       this.camOn = true;
@@ -192,11 +227,12 @@
       this.localTile.classList.remove("hidden");
       this.camDock.classList.remove("hidden");
       this._updateCamUI();
-      this.cb.onToast?.("📹 Đã bật Mini Cam (tự tắt sau 3 trận)");
+      if (!silent) this.cb.onToast?.("Đã bật Camera (tự tắt sau 3 trận)");
 
       if (this.conn && this.conn.open && this.remotePeerId) {
         this._callRemote();
       }
+      return true;
     }
 
     stopCam(reasonMsg) {
@@ -285,10 +321,11 @@
 
     _updateCamUI() {
       this.btnCam.classList.toggle("active", this.camOn);
-      this.btnCam.textContent = this.camOn ? "📹 Bật" : "📹 Cam";
+      this.btnCam.title = this.camOn ? "Tắt Camera" : "Bật Camera (tự tắt sau 3 trận)";
       this.btnMic.classList.toggle("hidden", !this.camOn);
       this.btnMic.classList.toggle("muted", this.micMuted);
-      this.btnMic.textContent = this.micMuted ? "🔇" : "🎤";
+      this.btnMic.textContent = this.micMuted ? "✕" : "●";
+      this.btnMic.title = this.micMuted ? "Bật Mic" : "Tắt Mic";
       this.camCounter.classList.toggle("hidden", !this.camOn);
       this.camCounter.textContent = `${this.camMatchesLeft}/${MAX_CAM_MATCHES}`;
     }
