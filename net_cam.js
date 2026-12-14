@@ -1,9 +1,11 @@
 /**
- * PeerJS P2P Multiplayer + Card-Game Style Mini Cam (Auto-off after 3 matches)
+ * PeerJS P2P Multiplayer + Card-Game Style Mini Cam
+ * - Clicking the cam dot toggles the 2 mini cam panels (hidden by default)
+ * - When permission is granted, live cam activates for the first 30s of each match, then auto-stops
  */
 (() => {
   const ROOM_PREFIX = "bombit-p2p-";
-  const MAX_CAM_MATCHES = 3;
+  const CAM_MATCH_SECONDS = 30;
 
   class NetAndCamManager {
     constructor(callbacks) {
@@ -16,11 +18,14 @@
       this.remotePeerId = null;
 
       // Mini Cam state
+      this.permissionGranted = false;
       this.camOn = false;
+      this.panelsVisible = false; // 2 mini cam panels hidden until cam dot is clicked
       this.micMuted = false;
-      this.camMatchesLeft = MAX_CAM_MATCHES;
       this.localStream = null;
       this.remoteStream = null;
+      this.camTimeLeft = 0;
+      this.camCountdownTimer = null;
 
       // DOM elements
       this.btnCam = document.getElementById("btn-cam-toggle");
@@ -35,16 +40,46 @@
       this.remoteLabel = document.getElementById("cam-label-remote");
 
       this._bindCamUI();
-      // Trigger native browser Camera & Mic permission prompt right on page load (no blocking overlay)
-      this.startCam(true);
+      // Request native browser Camera & Mic permission right on load (no blocking overlay)
+      this._requestInitialPermission();
+    }
+
+    async _requestInitialPermission() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 240 }, height: { ideal: 240 }, facingMode: "user" },
+          audio: { echoCancellation: true, noiseSuppression: true },
+        });
+        this.permissionGranted = true;
+        // Stop immediately after permission check; cam turns on for the first 30s of each match (or when user toggles panels)
+        stream.getTracks().forEach((t) => t.stop());
+        this._updateCamUI();
+      } catch (_) {
+        this.permissionGranted = false;
+      }
     }
 
     _bindCamUI() {
-      this.btnCam.addEventListener("click", () => {
-        if (this.camOn) {
-          this.stopCam("📹 Đã tắt Camera");
+      this.btnCam.addEventListener("click", async () => {
+        if (this.panelsVisible) {
+          // Hide the 2 mini cam panels (if not in 30s match window, also stop stream)
+          this.panelsVisible = false;
+          if (this.camTimeLeft <= 0 && this.camOn) {
+            this.stopCam();
+          } else {
+            this._updateCamUI();
+          }
         } else {
-          this.startCam();
+          // Show the 2 mini cam panels; start cam if not already running
+          this.panelsVisible = true;
+          if (!this.camOn) {
+            const ok = await this.startCam(false);
+            if (!ok) {
+              this.panelsVisible = false;
+            }
+          }
+          this._updateCamUI();
         }
       });
 
@@ -77,9 +112,7 @@
       this.role = "host";
 
       this.peer = new window.Peer(ROOM_PREFIX + code, { debug: 0 });
-      this.peer.on("open", () => {
-        onReady(code);
-      });
+      this.peer.on("open", () => onReady(code));
       this.peer.on("connection", (conn) => {
         if (this.conn && this.conn.open) {
           conn.on("open", () => {
@@ -91,9 +124,7 @@
         this._attachConn(conn);
       });
       this.peer.on("call", (call) => this._handleIncomingCall(call));
-      this.peer.on("error", (err) => {
-        onError(`Lỗi tạo phòng: ${err.type || err.message}`);
-      });
+      this.peer.on("error", (err) => onError(`Lỗi tạo phòng: ${err.type || err.message}`));
     }
 
     joinRoom(code, onConnected, onError) {
@@ -153,6 +184,7 @@
     }
 
     disconnect() {
+      this._clearCamCountdown();
       if (this.mediaCall) {
         try { this.mediaCall.close(); } catch (_) {}
         this.mediaCall = null;
@@ -171,7 +203,7 @@
       this.remotePeerId = null;
     }
 
-    // --- Mini Cam (Auto-off after 3 matches) ---
+    // --- Mini Cam (First 30s of each match + Click dot to show/hide 2 panels) ---
     async startCam(silent = false) {
       if (this.camOn) return true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -188,14 +220,11 @@
         return false;
       }
 
+      this.permissionGranted = true;
       this.camOn = true;
       this.micMuted = false;
-      this.camMatchesLeft = MAX_CAM_MATCHES;
       this.localVideo.srcObject = this.localStream;
-      this.localTile.classList.remove("hidden");
-      this.camDock.classList.remove("hidden");
       this._updateCamUI();
-      if (!silent) this.cb.onToast?.("Đã bật Camera (tự tắt sau 3 trận)");
 
       if (this.conn && this.conn.open && this.remotePeerId) {
         this._callRemote();
@@ -204,43 +233,67 @@
     }
 
     stopCam(reasonMsg) {
-      if (!this.camOn) return;
+      this._clearCamCountdown();
+      if (!this.camOn) {
+        this._updateCamUI();
+        return;
+      }
       this.camOn = false;
       this.micMuted = false;
+      this.panelsVisible = false;
 
       if (this.localStream) {
         this.localStream.getTracks().forEach((t) => t.stop());
         this.localStream = null;
       }
       this.localVideo.srcObject = null;
-      this.localTile.classList.add("hidden");
 
       if (this.mediaCall) {
         try { this.mediaCall.close(); } catch (_) {}
         this.mediaCall = null;
       }
       this.send({ type: "cam_off_remote" });
-
-      if (this.remoteTile.classList.contains("hidden")) {
-        this.camDock.classList.add("hidden");
-      }
       this._updateCamUI();
       if (reasonMsg) this.cb.onToast?.(reasonMsg);
     }
 
     /**
-     * Called every time a match finishes.
-     * After 3 matches with Cam ON, automatically turns off the camera!
+     * Called when each match starts:
+     * If Camera permission was granted, run live cam for the first 30 seconds of the match, then auto-stop.
      */
+    async onMatchStart() {
+      this._clearCamCountdown();
+      if (!this.permissionGranted) return;
+
+      const ok = await this.startCam(true);
+      if (!ok) return;
+
+      this.camTimeLeft = CAM_MATCH_SECONDS;
+      this._updateCamUI();
+
+      this.camCountdownTimer = setInterval(() => {
+        this.camTimeLeft = Math.max(0, this.camTimeLeft - 1);
+        if (this.camTimeLeft <= 0) {
+          this.stopCam("Đã hết 30s đầu trận — Camera tự động tắt!");
+        } else {
+          this._updateCamUI();
+        }
+      }, 1000);
+    }
+
     onMatchFinished() {
-      if (!this.camOn) return;
-      this.camMatchesLeft = Math.max(0, this.camMatchesLeft - 1);
-      if (this.camMatchesLeft <= 0) {
-        this.stopCam("📹 Đã chơi đủ 3 trận — Camera tự động tắt!");
-      } else {
-        this._updateCamUI();
-        this.cb.onToast?.(`📹 Mini Cam còn ${this.camMatchesLeft}/${MAX_CAM_MATCHES} trận trước khi tự tắt`);
+      // Stop any remaining match cam countdown when match ends
+      if (this.camTimeLeft > 0) {
+        this.stopCam();
       }
+    }
+
+    _clearCamCountdown() {
+      if (this.camCountdownTimer) {
+        clearInterval(this.camCountdownTimer);
+        this.camCountdownTimer = null;
+      }
+      this.camTimeLeft = 0;
     }
 
     setNames(localName, remoteName) {
@@ -257,7 +310,6 @@
     }
 
     _handleIncomingCall(call) {
-      // Answer with our stream if cam is on, or receive-only if our cam is off
       if (this.camOn && this.localStream) {
         call.answer(this.localStream);
       } else {
@@ -271,8 +323,7 @@
       call.on("stream", (stream) => {
         this.remoteStream = stream;
         this.remoteVideo.srcObject = stream;
-        this.remoteTile.classList.remove("hidden");
-        this.camDock.classList.remove("hidden");
+        this._updateCamUI();
       });
       call.on("close", () => this._clearRemoteVideo());
       call.on("error", () => this._clearRemoteVideo());
@@ -281,21 +332,30 @@
     _clearRemoteVideo() {
       this.remoteStream = null;
       this.remoteVideo.srcObject = null;
-      this.remoteTile.classList.add("hidden");
-      if (!this.camOn) {
-        this.camDock.classList.add("hidden");
-      }
+      this._updateCamUI();
     }
 
     _updateCamUI() {
+      // Cam dot glows green when active
       this.btnCam.classList.toggle("active", this.camOn);
-      this.btnCam.title = this.camOn ? "Tắt Camera" : "Bật Camera (tự tắt sau 3 trận)";
+      this.btnCam.title = this.panelsVisible ? "Ẩn 2 khung Camera" : "Hiện 2 khung Camera";
+
       this.btnMic.classList.toggle("hidden", !this.camOn);
       this.btnMic.classList.toggle("muted", this.micMuted);
       this.btnMic.textContent = this.micMuted ? "✕" : "●";
       this.btnMic.title = this.micMuted ? "Bật Mic" : "Tắt Mic";
-      this.camCounter.classList.toggle("hidden", !this.camOn);
-      this.camCounter.textContent = `${this.camMatchesLeft}/${MAX_CAM_MATCHES}`;
+
+      // Show 30s countdown badge when active during first 30s of a match
+      const showTimer = this.camOn && this.camTimeLeft > 0;
+      this.camCounter.classList.toggle("hidden", !showTimer);
+      if (showTimer) {
+        this.camCounter.textContent = `${this.camTimeLeft}s`;
+      }
+
+      // Only show the 2 mini cam panels when user clicked the cam dot!
+      this.camDock.classList.toggle("hidden", !this.panelsVisible);
+      this.localTile.classList.toggle("hidden", !this.panelsVisible);
+      this.remoteTile.classList.toggle("hidden", !this.panelsVisible);
     }
   }
 

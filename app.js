@@ -198,6 +198,7 @@
         els.controlsHint.innerHTML = "Di chuyển: <b>WASD</b> hoặc <b>Mũi tên</b> · Đặt bom: <b>Space</b>";
         showScreen("game");
         updateHud(msg.state);
+        net.onMatchStart();
       } else if (msg.type === "game_state") {
         latestState = msg.state;
         handleEvents(msg.state.events);
@@ -330,6 +331,7 @@
       : "Di chuyển: <b>WASD</b> hoặc <b>Mũi tên</b> · Đặt bom: <b>Space</b>";
     showScreen("game");
     updateHud(latestState);
+    net.onMatchStart();
 
     if (sessionType === "online_host") {
       net.send({ type: "game_start", state: latestState });
