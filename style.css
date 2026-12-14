@@ -78,66 +78,6 @@ body {
   background: #e9e7f3;
 }
 
-/* Entry Permission Gate (like 13-card games) */
-.perm-gate {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  background: linear-gradient(135deg, rgba(255, 158, 196, 0.96), rgba(160, 233, 255, 0.96));
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-.perm-card {
-  width: 100%;
-  max-width: 380px;
-  background: #fff;
-  border: 3.5px solid var(--ink);
-  border-radius: 22px;
-  padding: 22px 24px;
-  text-align: center;
-  box-shadow: 0 8px 0 rgba(37, 32, 66, 0.22);
-}
-.perm-title {
-  font-family: 'Fredoka', sans-serif;
-  font-size: 32px;
-  color: var(--pink);
-  text-shadow: 2px 2px 0 var(--ink);
-  margin-bottom: 8px;
-}
-.perm-title span { color: var(--yellow); }
-.perm-desc {
-  font-size: 13px;
-  font-weight: 700;
-  color: #4f4873;
-  line-height: 1.45;
-  margin-bottom: 10px;
-}
-.perm-status {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--pink-dark);
-  margin-bottom: 14px;
-  min-height: 18px;
-}
-.perm-btn {
-  width: 100%;
-  justify-content: center;
-  margin-bottom: 10px;
-}
-.perm-skip {
-  border: none;
-  background: transparent;
-  color: #7a729e;
-  font-family: 'Nunito', sans-serif;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
 /* Mini Cam Bar (No text, no emoji icon — clean dot toggle) */
 .cam-bar {
   display: flex;

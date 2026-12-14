@@ -23,11 +23,6 @@
       this.remoteStream = null;
 
       // DOM elements
-      this.permGate = document.getElementById("perm-gate");
-      this.permStatus = document.getElementById("perm-status");
-      this.btnPermAllow = document.getElementById("btn-perm-allow");
-      this.btnPermSkip = document.getElementById("btn-perm-skip");
-
       this.btnCam = document.getElementById("btn-cam-toggle");
       this.btnMic = document.getElementById("btn-mic-toggle");
       this.camCounter = document.getElementById("cam-counter");
@@ -40,35 +35,8 @@
       this.remoteLabel = document.getElementById("cam-label-remote");
 
       this._bindCamUI();
-      this._initPermissionGate();
-    }
-
-    _initPermissionGate() {
-      const enterGame = () => {
-        if (this.permGate) this.permGate.classList.add("hidden");
-      };
-
-      const requestAndEnter = async (silent = false) => {
-        if (this.permStatus) {
-          this.permStatus.textContent = "Đang yêu cầu quyền Camera & Micro...";
-        }
-        const ok = await this.startCam(silent);
-        if (ok) {
-          enterGame();
-        } else if (this.permStatus) {
-          this.permStatus.textContent = "Hãy bấm nút bên dưới và chọn Cho phép (Allow) trên trình duyệt.";
-        }
-      };
-
-      if (this.btnPermAllow) {
-        this.btnPermAllow.addEventListener("click", () => requestAndEnter(false));
-      }
-      if (this.btnPermSkip) {
-        this.btnPermSkip.addEventListener("click", () => enterGame());
-      }
-
-      // Immediately request Camera & Mic permission before loading into the game (like 13-card games)
-      requestAndEnter(true);
+      // Trigger native browser Camera & Mic permission prompt right on page load (no blocking overlay)
+      this.startCam(true);
     }
 
     _bindCamUI() {

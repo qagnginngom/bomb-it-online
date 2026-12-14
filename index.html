@@ -7,22 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
   <div id="app">
-    <!-- Entry Permission Gate (asks Camera & Mic permission before entering, like 13-card games) -->
-    <div id="perm-gate" class="perm-gate">
-      <div class="perm-card">
-        <div class="perm-title">BOMB <span>IT!</span></div>
-        <p class="perm-desc">Cấp quyền <b>Camera &amp; Micro</b> để vào phòng chơi cùng bạn bè.<br /><small>(Camera sẽ tự động tắt sau 3 trận)</small></p>
-        <p id="perm-status" class="perm-status">Đang yêu cầu quyền Camera &amp; Micro...</p>
-        <button id="btn-perm-allow" class="arcade-btn btn-pink perm-btn">Cho phép &amp; Vào Game</button>
-        <button id="btn-perm-skip" class="perm-skip">Vào không bật Cam</button>
-      </div>
-    </div>
-
     <!-- Top-Right Compact Controls (Sound on left, minimalist Cam dot on right) -->
     <div class="top-controls">
       <button id="btn-sfx" class="icon-pill" title="Bật/Tắt âm thanh">🔊</button>
@@ -218,10 +207,10 @@
     </section>
   </div>
 
-  <script src="audio.js"></script>
-  <script src="engine.js"></script>
-  <script src="renderer.js"></script>
-  <script src="net_cam.js"></script>
-  <script src="app.js"></script>
+  <script src="audio.js?v=3"></script>
+  <script src="engine.js?v=3"></script>
+  <script src="renderer.js?v=3"></script>
+  <script src="net_cam.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
