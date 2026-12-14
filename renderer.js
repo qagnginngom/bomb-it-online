@@ -53,8 +53,8 @@ class BombItRenderer {
 
   resize() {
     const isMobile = window.innerWidth <= 820 || window.matchMedia("(pointer: coarse)").matches;
-    const padX = isMobile ? 12 : 36;
-    const padY = isMobile ? 255 : 165;
+    const padX = isMobile ? 6 : 36;
+    const padY = isMobile ? 195 : 165;
     const maxW = Math.min(window.innerWidth - padX, 780);
     const maxH = Math.min(window.innerHeight - padY, 590);
     const t = Math.max(20, Math.floor(Math.min(maxW / this.gridW, maxH / this.gridH)));
@@ -171,8 +171,18 @@ class BombItRenderer {
   }
 
   _rr(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
   }
 
   _drawWall(ctx, gx, gy, T, theme) {

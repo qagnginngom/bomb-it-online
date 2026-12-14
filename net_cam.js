@@ -5,7 +5,7 @@
  */
 (() => {
   const ROOM_PREFIX = "bombit-p2p-";
-  const CAM_MATCH_SECONDS = 30;
+  const CAM_MATCH_SECONDS = 3;
 
   class NetAndCamManager {
     constructor(callbacks) {
@@ -63,7 +63,6 @@
     _bindCamUI() {
       this.btnCam.addEventListener("click", async () => {
         if (this.panelsVisible) {
-          // Hide the 2 mini cam panels (if not in 30s match window, also stop stream)
           this.panelsVisible = false;
           if (this.camTimeLeft <= 0 && this.camOn) {
             this.stopCam();
@@ -71,15 +70,13 @@
             this._updateCamUI();
           }
         } else {
-          // Show the 2 mini cam panels; start cam if not already running
+          // Always open the 2 mini cam panels so user can view opponent's cam even without own cam permission
           this.panelsVisible = true;
-          if (!this.camOn) {
-            const ok = await this.startCam(false);
-            if (!ok) {
-              this.panelsVisible = false;
-            }
-          }
           this._updateCamUI();
+          if (!this.camOn) {
+            await this.startCam(true);
+            this._updateCamUI();
+          }
         }
       });
 
@@ -274,7 +271,7 @@
       this.camCountdownTimer = setInterval(() => {
         this.camTimeLeft = Math.max(0, this.camTimeLeft - 1);
         if (this.camTimeLeft <= 0) {
-          this.stopCam("Đã hết 30s đầu trận — Camera tự động tắt!");
+          this.stopCam("Đã hết 3s đầu trận — Camera tự động tắt!");
         } else {
           this._updateCamUI();
         }
@@ -336,8 +333,8 @@
     }
 
     _updateCamUI() {
-      // Cam dot glows green when active
-      this.btnCam.classList.toggle("active", this.camOn);
+      // Cam dot glows green when active (either own cam or receiving opponent cam)
+      this.btnCam.classList.toggle("active", this.camOn || !!this.remoteStream);
       this.btnCam.title = this.panelsVisible ? "Ẩn 2 khung Camera" : "Hiện 2 khung Camera";
 
       this.btnMic.classList.toggle("hidden", !this.camOn);
@@ -345,7 +342,7 @@
       this.btnMic.textContent = this.micMuted ? "✕" : "●";
       this.btnMic.title = this.micMuted ? "Bật Mic" : "Tắt Mic";
 
-      // Show 30s countdown badge when active during first 30s of a match
+      // Show 3s countdown badge when active during first 3s of a match
       const showTimer = this.camOn && this.camTimeLeft > 0;
       this.camCounter.classList.toggle("hidden", !showTimer);
       if (showTimer) {

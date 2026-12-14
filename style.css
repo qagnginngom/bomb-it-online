@@ -511,7 +511,17 @@ body {
   #screen-game {
     overflow: hidden;
     align-items: center;
-    padding-top: 38px;
+    justify-content: space-between;
+    padding: 32px 3px 6px;
+  }
+  .top-controls {
+    top: 4px;
+    right: 6px;
+    gap: 4px;
+  }
+  .mobile-exit {
+    background: #ffe4ea;
+    color: #b81d38;
   }
   .menu-card, .lobby-card {
     padding: 15px 16px;
@@ -569,14 +579,20 @@ body {
     border-radius: 12px;
   }
   .controls-bar {
-    padding: 3px 8px;
-    font-size: 10px;
-  }
-  #controls-hint, .item-legend {
     display: none;
   }
   .mobile-controls {
     display: flex;
+    padding: 2px 10px 0;
+  }
+  .touch-dpad {
+    grid-template-columns: repeat(3, 40px);
+    grid-template-rows: repeat(3, 40px);
+  }
+  .touch-bomb-btn {
+    width: 68px;
+    height: 68px;
+    font-size: 26px;
   }
 
   /* Compact Mini Cam on Mobile (top-left so it never blocks D-pad) */

@@ -49,6 +49,7 @@
 
     btnSfx: document.getElementById("btn-sfx"),
     btnBgm: document.getElementById("btn-bgm"),
+    btnMobileExit: document.getElementById("btn-mobile-exit"),
   };
 
   let sessionType = null; // "online_host" | "online_guest" | "local2p" | "solo"
@@ -98,9 +99,24 @@
     onData: (msg) => handlePeerMessage(msg),
   });
 
+  function tryMobileFullscreen() {
+    const isMobile = window.innerWidth <= 820 || window.matchMedia("(pointer: coarse)").matches;
+    if (!isMobile || document.fullscreenElement) return;
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) {
+      try { req.call(el).catch?.(() => {}); } catch (_) {}
+    }
+  }
+
   function showScreen(name) {
     Object.entries(screens).forEach(([k, el]) => el.classList.toggle("active", k === name));
-    if (name === "game") renderer.resize();
+    const isMobile = window.innerWidth <= 820 || window.matchMedia("(pointer: coarse)").matches;
+    els.btnMobileExit?.classList.toggle("hidden", !(name === "game" && isMobile));
+    if (name === "game") {
+      tryMobileFullscreen();
+      setTimeout(() => renderer.resize(), 80);
+    }
   }
 
   function wireSegmented(container, onChange) {
@@ -532,6 +548,7 @@
   });
   els.btnLeaveLobby.addEventListener("click", exitToMenu);
   els.btnExitGame.addEventListener("click", exitToMenu);
+  els.btnMobileExit?.addEventListener("click", exitToMenu);
 
   els.btnRematch.addEventListener("click", () => {
     if (sessionType !== "online_guest") startAuthoritativeMatch();
