@@ -620,17 +620,15 @@
     }
   });
 
-  // --- Mobile On-Screen Touch Controls (D-Pad with thumb-slide + Bomb) ---
-  const touchDpad = document.getElementById("touch-dpad");
+  // --- Mobile On-Screen Touch Controls (Free Fire-style Virtual Joystick + Bomb) ---
+  const touchJoystick = document.getElementById("touch-joystick");
+  const joyKnob = document.getElementById("joy-knob");
   const btnTouchBomb = document.getElementById("btn-touch-bomb");
   let activeTouchDir = null;
 
   function setTouchDir(dir) {
     if (activeTouchDir === dir) return;
     activeTouchDir = dir;
-    touchDpad?.querySelectorAll(".dpad-btn").forEach((b) => {
-      b.classList.toggle("pressed", b.dataset.dir === dir);
-    });
     const pid = sessionType === "online_host" ? "host" : "p1";
     if (sessionType === "online_guest") {
       net.send({ type: "input", dir, bomb: false });
@@ -639,36 +637,52 @@
     }
   }
 
-  function dirFromPoint(clientX, clientY) {
-    if (!touchDpad) return null;
-    const rect = touchDpad.getBoundingClientRect();
-    const dx = clientX - (rect.left + rect.width / 2);
-    const dy = clientY - (rect.top + rect.height / 2);
-    if (Math.hypot(dx, dy) < 12) return null;
-    return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+  function updateJoystickFromPoint(clientX, clientY) {
+    if (!touchJoystick || !joyKnob) return;
+    const rect = touchJoystick.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    const maxR = rect.width * 0.34;
+    const clamped = Math.min(dist, maxR);
+    const ang = Math.atan2(dy, dx);
+    const kx = dist > 1 ? Math.cos(ang) * clamped : 0;
+    const ky = dist > 1 ? Math.sin(ang) * clamped : 0;
+    joyKnob.style.transform = `translate(${kx.toFixed(1)}px, ${ky.toFixed(1)}px)`;
+
+    if (dist < 10) {
+      setTouchDir(null);
+    } else {
+      const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+      setTouchDir(dir);
+    }
   }
 
-  if (touchDpad) {
-    let dpadPointerId = null;
-    touchDpad.addEventListener("pointerdown", (e) => {
+  if (touchJoystick) {
+    let joyPointerId = null;
+    touchJoystick.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      dpadPointerId = e.pointerId;
-      touchDpad.setPointerCapture?.(e.pointerId);
-      const btn = e.target.closest?.(".dpad-btn");
-      setTouchDir(btn ? btn.dataset.dir : dirFromPoint(e.clientX, e.clientY));
+      joyPointerId = e.pointerId;
+      touchJoystick.classList.add("active");
+      touchJoystick.setPointerCapture?.(e.pointerId);
+      updateJoystickFromPoint(e.clientX, e.clientY);
     });
-    touchDpad.addEventListener("pointermove", (e) => {
-      if (dpadPointerId !== e.pointerId) return;
+    touchJoystick.addEventListener("pointermove", (e) => {
+      if (joyPointerId !== e.pointerId) return;
       e.preventDefault();
-      setTouchDir(dirFromPoint(e.clientX, e.clientY));
+      updateJoystickFromPoint(e.clientX, e.clientY);
     });
-    const endDpad = (e) => {
-      if (dpadPointerId !== e.pointerId) return;
-      dpadPointerId = null;
+    const endJoy = (e) => {
+      if (joyPointerId !== e.pointerId) return;
+      joyPointerId = null;
+      touchJoystick.classList.remove("active");
+      if (joyKnob) joyKnob.style.transform = "translate(0px, 0px)";
       setTouchDir(null);
     };
-    touchDpad.addEventListener("pointerup", endDpad);
-    touchDpad.addEventListener("pointercancel", endDpad);
+    touchJoystick.addEventListener("pointerup", endJoy);
+    touchJoystick.addEventListener("pointercancel", endJoy);
   }
 
   if (btnTouchBomb) {

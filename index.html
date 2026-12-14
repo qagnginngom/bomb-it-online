@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
@@ -20,9 +20,8 @@
       <button id="btn-sfx" class="icon-pill" title="Bật/Tắt âm thanh">🔊</button>
       <button id="btn-bgm" class="icon-pill muted" title="Bật/Tắt nhạc nền">🎵</button>
       <div id="cam-bar" class="cam-bar">
-        <span id="cam-counter" class="cam-counter hidden" title="Số trận còn lại trước khi tự tắt cam">3/3</span>
-        <button id="btn-mic-toggle" class="mini-pill mic-btn hidden" title="Tắt/Bật Mic">●</button>
-        <button id="btn-cam-toggle" class="cam-dot-btn" title="Bật/Tắt Camera (tự tắt sau 3 trận)" aria-label="Camera"></button>
+        <span id="cam-counter" class="cam-counter hidden" title="Thời gian cam còn lại">7s</span>
+        <button id="btn-cam-toggle" class="cam-dot-btn" title="Bật/Tắt khung Camera" aria-label="Camera"></button>
       </div>
     </div>
 
@@ -207,14 +206,11 @@
           <button id="btn-exit-game" class="mini-btn danger">Thoát</button>
         </footer>
 
-        <!-- Mobile On-Screen Touch Controls (D-Pad + Bomb) -->
+        <!-- Mobile On-Screen Touch Controls (Free Fire-style Joystick + Bomb) -->
         <div id="mobile-controls" class="mobile-controls">
-          <div id="touch-dpad" class="touch-dpad">
-            <button class="dpad-btn dpad-up" data-dir="up" aria-label="Lên">▲</button>
-            <button class="dpad-btn dpad-left" data-dir="left" aria-label="Trái">◀</button>
-            <div class="dpad-center"></div>
-            <button class="dpad-btn dpad-right" data-dir="right" aria-label="Phải">▶</button>
-            <button class="dpad-btn dpad-down" data-dir="down" aria-label="Xuống">▼</button>
+          <div id="touch-joystick" class="touch-joystick" aria-label="Cần điều khiển">
+            <div class="joy-ring"></div>
+            <div id="joy-knob" class="joy-knob"></div>
           </div>
           <button id="btn-touch-bomb" class="touch-bomb-btn" aria-label="Đặt bom">💣</button>
         </div>
@@ -222,10 +218,10 @@
     </section>
   </div>
 
-  <script src="audio.js?v=6"></script>
-  <script src="engine.js?v=6"></script>
-  <script src="renderer.js?v=6"></script>
-  <script src="net_cam.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="audio.js?v=7"></script>
+  <script src="engine.js?v=7"></script>
+  <script src="renderer.js?v=7"></script>
+  <script src="net_cam.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

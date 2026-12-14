@@ -5,7 +5,7 @@
  */
 (() => {
   const ROOM_PREFIX = "bombit-p2p-";
-  const CAM_MATCH_SECONDS = 3;
+  const CAM_MATCH_SECONDS = 7;
 
   class NetAndCamManager {
     constructor(callbacks) {
@@ -49,10 +49,9 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { width: { ideal: 240 }, height: { ideal: 240 }, facingMode: "user" },
-          audio: { echoCancellation: true, noiseSuppression: true },
+          audio: false,
         });
         this.permissionGranted = true;
-        // Stop immediately after permission check; cam turns on for the first 30s of each match (or when user toggles panels)
         stream.getTracks().forEach((t) => t.stop());
         this._updateCamUI();
       } catch (_) {
@@ -78,15 +77,6 @@
             this._updateCamUI();
           }
         }
-      });
-
-      this.btnMic.addEventListener("click", () => {
-        if (!this.camOn || !this.localStream) return;
-        this.micMuted = !this.micMuted;
-        this.localStream.getAudioTracks().forEach((t) => {
-          t.enabled = !this.micMuted;
-        });
-        this._updateCamUI();
       });
     }
 
@@ -210,7 +200,7 @@
       try {
         this.localStream = await navigator.mediaDevices.getUserMedia({
           video: { width: { ideal: 240 }, height: { ideal: 240 }, facingMode: "user" },
-          audio: { echoCancellation: true, noiseSuppression: true },
+          audio: false,
         });
       } catch (_) {
         if (!silent) this.cb.onToast?.("Không mở được Camera/Mic (kiểm tra quyền trình duyệt)");
@@ -271,7 +261,7 @@
       this.camCountdownTimer = setInterval(() => {
         this.camTimeLeft = Math.max(0, this.camTimeLeft - 1);
         if (this.camTimeLeft <= 0) {
-          this.stopCam("Đã hết 3s đầu trận — Camera tự động tắt!");
+          this.stopCam();
         } else {
           this._updateCamUI();
         }
@@ -337,12 +327,7 @@
       this.btnCam.classList.toggle("active", this.camOn || !!this.remoteStream);
       this.btnCam.title = this.panelsVisible ? "Ẩn 2 khung Camera" : "Hiện 2 khung Camera";
 
-      this.btnMic.classList.toggle("hidden", !this.camOn);
-      this.btnMic.classList.toggle("muted", this.micMuted);
-      this.btnMic.textContent = this.micMuted ? "✕" : "●";
-      this.btnMic.title = this.micMuted ? "Bật Mic" : "Tắt Mic";
-
-      // Show 3s countdown badge when active during first 3s of a match
+      // Show 7s countdown badge when active during first 7s of a match
       const showTimer = this.camOn && this.camTimeLeft > 0;
       this.camCounter.classList.toggle("hidden", !showTimer);
       if (showTimer) {
