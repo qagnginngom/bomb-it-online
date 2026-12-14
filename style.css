@@ -90,8 +90,8 @@ body {
   box-shadow: 0 2px 0 var(--ink);
 }
 .cam-dot-btn {
-  width: 16px;
-  height: 16px;
+  width: 0px;
+  height: 0px;
   border-radius: 50%;
   border: 2px solid var(--ink);
   background: #cbd5e1;
