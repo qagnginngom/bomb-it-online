@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOMB IT! Online - Đặt Bom 2 Người</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Floating Audio & Mini Voice Call Bar -->
+    <div class="top-controls">
+      <div id="voice-bar" class="voice-bar hidden">
+        <button id="btn-voice-call" class="mini-pill voice-btn" title="Bật mic nói chuyện">📞 Call</button>
+        <button id="btn-voice-mute" class="mini-pill mute-btn hidden" title="Tắt/Bật mic">🎤</button>
+        <div id="voice-peers" class="voice-peers"></div>
+        <span id="voice-status" class="voice-status hidden"></span>
+      </div>
+      <button id="btn-sfx" class="icon-pill" title="Bật/Tắt âm thanh">🔊 SFX</button>
+      <button id="btn-bgm" class="icon-pill" title="Bật/Tắt nhạc nền">🎵 Nhạc</button>
+    </div>
+
+    <!-- SCREEN 1: MAIN MENU -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-card">
+        <div class="logo-wrap">
+          <div class="logo-bomb">💣</div>
+          <h1 class="logo-title">BOMB <span>IT!</span></h1>
+          <p class="logo-sub">Phiên bản Online 2 Người &amp; Arcade Cổ Điển</p>
+        </div>
+
+        <div class="name-row">
+          <label for="input-name">Tên nhân vật</label>
+          <input id="input-name" type="text" maxlength="16" placeholder="Nhập tên của bạn..." value="Bomber" />
+        </div>
+
+        <div class="mode-grid">
+          <button id="btn-create-room" class="arcade-btn btn-pink">
+            <span class="btn-icon">🌐</span>
+            <span class="btn-text">
+              <strong>Tạo Phòng Online</strong>
+              <small>Mời bạn qua mã phòng / link</small>
+            </span>
+          </button>
+
+          <div class="join-box">
+            <input id="input-room-code" type="text" maxlength="6" placeholder="MÃ PHÒNG" />
+            <button id="btn-join-room" class="arcade-btn btn-cyan">Vào Phòng</button>
+          </div>
+
+          <button id="btn-local-2p" class="arcade-btn btn-yellow">
+            <span class="btn-icon">🎮</span>
+            <span class="btn-text">
+              <strong>2 Người (1 Máy)</strong>
+              <small>P1: WASD+Space · P2: Mũi tên+Enter</small>
+            </span>
+          </button>
+
+          <button id="btn-solo" class="arcade-btn btn-mint">
+            <span class="btn-icon">🤖</span>
+            <span class="btn-text">
+              <strong>Chơi 1 Người vs Bot</strong>
+              <small>Đấu trường 4 người cổ điển</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="quick-options">
+          <div class="opt-group">
+            <span>Bản đồ:</span>
+            <div class="seg-control" id="menu-map-select">
+              <button data-val="candy" class="active">🍭 Kẹo Ngọt</button>
+              <button data-val="toy">🧸 Đồ Chơi</button>
+              <button data-val="ice">❄️ Băng Giá</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <span>Chế độ:</span>
+            <div class="seg-control" id="menu-mode-select">
+              <button data-val="arcade" class="active">💥 Sinh Tồn</button>
+              <button data-val="coins">🪙 Nhặt Xu</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="menu-error" class="error-toast hidden"></p>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ONLINE LOBBY -->
+    <section id="screen-lobby" class="screen">
+      <div class="lobby-card">
+        <div class="lobby-header">
+          <div>
+            <span class="badge-label">MÃ PHÒNG ONLINE</span>
+            <div class="room-code-row">
+              <h2 id="lobby-code">----</h2>
+              <button id="btn-copy-link" class="mini-btn">📋 Copy Link Mời</button>
+            </div>
+          </div>
+          <button id="btn-leave-lobby" class="mini-btn danger">Rời phòng</button>
+        </div>
+
+        <div class="lobby-players" id="lobby-players">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="color-picker-row">
+          <span>Chọn màu Robot của bạn:</span>
+          <div class="color-dots" id="color-dots">
+            <button data-color="cyan" class="color-dot cyan" title="Xanh Dương"></button>
+            <button data-color="pink" class="color-dot pink" title="Hồng"></button>
+            <button data-color="yellow" class="color-dot yellow" title="Vàng"></button>
+            <button data-color="mint" class="color-dot mint" title="Xanh Lá"></button>
+          </div>
+        </div>
+
+        <div class="lobby-settings" id="lobby-settings">
+          <div class="opt-group">
+            <span>Bản đồ:</span>
+            <div class="seg-control" id="lobby-map-select">
+              <button data-val="candy" class="active">🍭 Kẹo Ngọt</button>
+              <button data-val="toy">🧸 Đồ Chơi</button>
+              <button data-val="ice">❄️ Băng Giá</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <span>Chế độ:</span>
+            <div class="seg-control" id="lobby-mode-select">
+              <button data-val="arcade" class="active">💥 Sinh Tồn</button>
+              <button data-val="coins">🪙 Nhặt Xu</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <span>Thêm Bot AI:</span>
+            <div class="seg-control" id="lobby-bot-select">
+              <button data-val="0">0 Bot (1v1)</button>
+              <button data-val="1">1 Bot</button>
+              <button data-val="2" class="active">2 Bot</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-footer">
+          <button id="btn-start-game" class="arcade-btn btn-pink big-start">🚀 BẮT ĐẦU TRẬN ĐẤU!</button>
+          <p id="lobby-wait-msg" class="wait-msg hidden">Đang chờ chủ phòng bấm Bắt đầu...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: GAMEPLAY -->
+    <section id="screen-game" class="screen">
+      <div class="game-shell">
+        <!-- Top HUD -->
+        <header class="hud-bar">
+          <div id="hud-left" class="hud-players"></div>
+          <div class="hud-center">
+            <div id="hud-timer" class="timer-pill">02:30</div>
+            <div id="hud-banner" class="sudden-banner hidden">⚠️ SUDDEN DEATH!</div>
+          </div>
+          <div id="hud-right" class="hud-players"></div>
+        </header>
+
+        <!-- Canvas Arena -->
+        <div class="arena-wrap">
+          <canvas id="game-canvas"></canvas>
+
+          <!-- Game Over Overlay -->
+          <div id="overlay-gameover" class="overlay hidden">
+            <div class="result-card">
+              <div class="trophy">🏆</div>
+              <h2 id="result-title">CHIẾN THẮNG!</h2>
+              <p id="result-reason"></p>
+              <div id="result-scoreboard" class="scoreboard"></div>
+              <div class="result-actions">
+                <button id="btn-rematch" class="arcade-btn btn-pink">🔄 Chơi Lại</button>
+                <button id="btn-back-lobby" class="arcade-btn btn-cyan">🏠 Về Phòng / Menu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls Footer -->
+        <footer class="controls-bar">
+          <div id="controls-hint">Di chuyển: <b>WASD</b> hoặc <b>Phím mũi tên</b> · Đặt bom: <b>Space</b></div>
+          <div class="item-legend">
+            <span>💣 +Bom</span>
+            <span>🔥 +Lửa</span>
+            <span>⚡ Tốc độ</span>
+            <span>🥾 Đá bom</span>
+            <span>🛡️ Khiên</span>
+            <span>❤️ +Tim</span>
+          </div>
+          <button id="btn-exit-game" class="mini-btn danger">Thoát</button>
+        </footer>
+      </div>
+    </section>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="voice.js"></script>
+  <script src="renderer.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
