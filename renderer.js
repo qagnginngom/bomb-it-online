@@ -52,9 +52,12 @@ class BombItRenderer {
   }
 
   resize() {
-    const maxW = Math.min(window.innerWidth - 36, 780);
-    const maxH = Math.min(window.innerHeight - 165, 590);
-    const t = Math.max(30, Math.floor(Math.min(maxW / this.gridW, maxH / this.gridH)));
+    const isMobile = window.innerWidth <= 820 || window.matchMedia("(pointer: coarse)").matches;
+    const padX = isMobile ? 12 : 36;
+    const padY = isMobile ? 255 : 165;
+    const maxW = Math.min(window.innerWidth - padX, 780);
+    const maxH = Math.min(window.innerHeight - padY, 590);
+    const t = Math.max(20, Math.floor(Math.min(maxW / this.gridW, maxH / this.gridH)));
     this.tile = t;
     const dpr = window.devicePixelRatio || 1;
     const w = this.gridW * t;

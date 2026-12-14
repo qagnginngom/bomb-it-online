@@ -601,6 +601,73 @@
     }
   });
 
+  // --- Mobile On-Screen Touch Controls (D-Pad with thumb-slide + Bomb) ---
+  const touchDpad = document.getElementById("touch-dpad");
+  const btnTouchBomb = document.getElementById("btn-touch-bomb");
+  let activeTouchDir = null;
+
+  function setTouchDir(dir) {
+    if (activeTouchDir === dir) return;
+    activeTouchDir = dir;
+    touchDpad?.querySelectorAll(".dpad-btn").forEach((b) => {
+      b.classList.toggle("pressed", b.dataset.dir === dir);
+    });
+    const pid = sessionType === "online_host" ? "host" : "p1";
+    if (sessionType === "online_guest") {
+      net.send({ type: "input", dir, bomb: false });
+    } else if (engine) {
+      engine.setInput(pid, dir, false);
+    }
+  }
+
+  function dirFromPoint(clientX, clientY) {
+    if (!touchDpad) return null;
+    const rect = touchDpad.getBoundingClientRect();
+    const dx = clientX - (rect.left + rect.width / 2);
+    const dy = clientY - (rect.top + rect.height / 2);
+    if (Math.hypot(dx, dy) < 12) return null;
+    return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+  }
+
+  if (touchDpad) {
+    let dpadPointerId = null;
+    touchDpad.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      dpadPointerId = e.pointerId;
+      touchDpad.setPointerCapture?.(e.pointerId);
+      const btn = e.target.closest?.(".dpad-btn");
+      setTouchDir(btn ? btn.dataset.dir : dirFromPoint(e.clientX, e.clientY));
+    });
+    touchDpad.addEventListener("pointermove", (e) => {
+      if (dpadPointerId !== e.pointerId) return;
+      e.preventDefault();
+      setTouchDir(dirFromPoint(e.clientX, e.clientY));
+    });
+    const endDpad = (e) => {
+      if (dpadPointerId !== e.pointerId) return;
+      dpadPointerId = null;
+      setTouchDir(null);
+    };
+    touchDpad.addEventListener("pointerup", endDpad);
+    touchDpad.addEventListener("pointercancel", endDpad);
+  }
+
+  if (btnTouchBomb) {
+    btnTouchBomb.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      btnTouchBomb.classList.add("pressed");
+      const pid = sessionType === "online_host" ? "host" : "p1";
+      if (sessionType === "online_guest") {
+        net.send({ type: "input", dir: activeTouchDir, bomb: true });
+      } else if (engine) {
+        engine.setInput(pid, activeTouchDir, true);
+      }
+    });
+    const endBomb = () => btnTouchBomb.classList.remove("pressed");
+    btnTouchBomb.addEventListener("pointerup", endBomb);
+    btnTouchBomb.addEventListener("pointercancel", endBomb);
+  }
+
   // Auto-fill room code from ?room=XXXX
   const urlRoom = new URLSearchParams(location.search).get("room");
   if (urlRoom) {
